@@ -20,14 +20,13 @@
     beard: { name: 'Beard Trim', price: 7 },
     both: { name: 'Haircut + Beard', price: 27 }
   };
-  const regular = schedule.regularDayTimes || ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
-  const dayOff = schedule.dayOffTimes || ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
-  const daysOff = schedule.daysOff || [];
+  const weeklyTimes = schedule.weeklyTimes || {};
   const closedDates = schedule.closedDates || [];
   const blockedTimes = schedule.blockedTimes || {};
   const leadMinutes = Number(schedule.minimumLeadMinutes) || 60;
   const maxDaysAhead = Number(schedule.maxDaysAhead) || 90;
   let sending = false;
+  const promoSection = $('promo-section');
   const promoToggle = $('promo-toggle');
   const promoDetails = $('promo-details');
   const promoInput = $('promo-code');
@@ -73,7 +72,7 @@
       const data = await response.json();
       // Ignore an old response if the visitor changed the code or service mid-check.
       if (selectedService !== service.value || code !== promoInput.value.trim().toUpperCase()) return;
-      if (!response.ok || !data.valid) {
+      if (!response.ok || !data.valid || selectedService !== 'haircut' || data.code !== code || data.regularPrice !== services.haircut.price || !Number.isFinite(data.discount) || data.discount <= 0 || data.total < 0 || data.total !== data.regularPrice - data.discount) {
         promoMessage.textContent = data.message || 'Invalid or expired promo code.';
         promoMessage.classList.add('is-error');
         return;
@@ -120,7 +119,8 @@
   }
   function slotsFor(iso) {
     if (!validDate(iso)) return [];
-    const options = daysOff.includes(iso) ? dayOff : regular;
+    const weekday = new Date(`${iso}T12:00:00Z`).getUTCDay();
+    const options = weeklyTimes[weekday] || [];
     let slots = options.filter(x => /^([01]\d|2[0-3]):[0-5]\d$/.test(x) && !(blockedTimes[iso] || []).includes(x));
     if (iso === todayISO()) {
       const now = ukParts();
@@ -146,12 +146,13 @@
     time.disabled = slots.length === 0;
     hint.textContent = slots.length
       ? 'All requests need manual confirmation; no online payment.'
-      : 'Choose a date to see preferred request times. These are not live availability.';
+      : (date.value ? 'No request times on this date. Please choose another date.' : 'Choose a date to see preferred request times. These are not live availability.');
     showError('');
   }
   function resetToBooking() {
     details.hidden = true;
     selectors.hidden = false;
+    promoSection.hidden = false;
     hint.hidden = false;
     continueButton.focus({ preventScroll: true });
   }
@@ -180,6 +181,7 @@
     // a focused control disappearing can cause scroll anchoring/jumping.
     continueButton.blur();
     selectors.hidden = true;
+    promoSection.hidden = true;
     hint.hidden = true;
     details.hidden = false;
 
@@ -268,7 +270,7 @@
           })
         });
         quote = await quoteResponse.json();
-        if (!quoteResponse.ok || quote.success !== true || quote.promoCode !== promoCode || quote.total !== 15) {
+        if (!quoteResponse.ok || quote.success !== true || quote.promoCode !== promoCode || quote.total !== activePromo.price || quote.discount !== activePromo.discount || quote.total !== chosen.price - quote.discount || typeof quote.verificationPath !== 'string' || !quote.verificationPath.startsWith('/') || quote.verificationPath.startsWith('//')) {
           showError(quote.message || 'Promo code could not be validated. Please try again or remove it.');
           return;
         }
@@ -285,7 +287,7 @@
       payload.price = `£${finalPrice}`;
       payload.preferred_date = britishDate(date.value);
       payload.preferred_time = time.value;
-      payload.subject = `EDZ Barber | Booking request: ${chosen.name} £${finalPrice}${quote ? ' [PROMO EDZ5]' : ''}`;
+      payload.subject = `EDZ Barber | Booking request: ${chosen.name} £${finalPrice}${quote ? ` [PROMO ${quote.promoCode}]` : ''}`;
       payload.verified_quote = quote ? (window.location.origin + quote.verificationPath) : 'Standard price (no promo code)';
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -303,7 +305,7 @@
       again.textContent = 'Send another request';
       again.addEventListener('click', () => {
         form.reset(); clearPromo(); promoDetails.hidden = true; promoToggle.setAttribute('aria-expanded','false'); form.hidden = false; result.hidden = true;
-        selectors.hidden = false; details.hidden = true; hint.hidden = false;
+        selectors.hidden = false; promoSection.hidden = false; details.hidden = true; hint.hidden = false;
         time.value = ''; updateTimes(); section.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       result.append(again);

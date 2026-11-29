@@ -1,18 +1,26 @@
-/* EDZ Barber — booking REQUEST times, in UK local time (Europe/London).
-   Every day, Monday through Sunday: 09:00–19:00 inclusive (one-hour steps).
-   The 19:00 appointment starts at 19:00, with the one-hour slot ending 20:00.
-   Requests are NOT live availability and require manual confirmation.
-
-   To block a date, add it to closedDates, e.g. ['2026-12-25'].
-   To block a taken/unavailable time, use blockedTimes, e.g.
-   {'2026-12-01': ['09:00', '14:00']}.
+/* EDZ Barber — weekly booking REQUEST times, UK local time (Europe/London).
+   Each time is an appointment START time (one-hour slots).
+   Mon, Tue, Wed, Fri, Sun: 16:00–19:00. Thu and Sat: 10:00–17:00.
+   Requests need manual confirmation; this is not live availability.
+   To close a date, add it to closedDates, e.g. ['2026-12-25'].
+   To block a taken time: blockedTimes: {'2026-12-01': ['16:00']}.
+   Weekday keys: 0=Sunday, 1=Monday, ... 6=Saturday.
 */
-window.EDZ_BOOKING_SCHEDULE = {
-  regularDayTimes: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'],
-  dayOffTimes: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'],
-  daysOff: [], // No different times on days off; every day uses 09:00–19:00.
+const EDZ_BOOKING_SCHEDULE = {
+  weeklyTimes: {
+    0: ['16:00', '17:00', '18:00', '19:00'],
+    1: ['16:00', '17:00', '18:00', '19:00'],
+    2: ['16:00', '17:00', '18:00', '19:00'],
+    3: ['16:00', '17:00', '18:00', '19:00'],
+    4: ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'],
+    5: ['16:00', '17:00', '18:00', '19:00'],
+    6: ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00']
+  },
   closedDates: [],
   blockedTimes: {},
   minimumLeadMinutes: 60,
   maxDaysAhead: 90
 };
+// Single schedule shared by browser and server.
+if (typeof module !== "undefined" && module.exports) module.exports = EDZ_BOOKING_SCHEDULE;
+if (typeof window !== "undefined") window.EDZ_BOOKING_SCHEDULE = EDZ_BOOKING_SCHEDULE;

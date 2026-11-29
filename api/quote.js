@@ -9,12 +9,12 @@ module.exports=async function handler(req,res) {
   const name=String(d.name||'').trim().slice(0,100);
   const phone=String(d.phone||'').trim().slice(0,25);
   const email=String(d.email||'').trim().slice(0,254);
-  if(!SERVICES[service] || !validBookingDateTime(date,time)) return res.status(400).json({success:false,message:'Please select a valid date and time.'});
+  if(!Object.hasOwn(SERVICES,service) || !validBookingDateTime(date,time)) return res.status(400).json({success:false,message:'Please select a valid date and time.'});
   if(!code) return res.status(400).json({success:false,message:'No promo code was supplied.'});
   if(name.length<2 || phone.length<6 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({success:false,message:'Please enter valid contact details.'});
   if(d.request_acknowledged!=='Yes') return res.status(400).json({success:false,message:'Please accept the booking request notice.'});
   const price=priceFor(service,code);
-  if(!price || !price.valid || price.discount!==5 || price.total!==15) return res.status(400).json({success:false,message:'Your promo code is inactive or invalid. Please remove it to book at the regular price.'});
+  if(!price || !price.valid || price.discount<=0 || price.total<0 || price.total!==price.regularPrice-price.discount) return res.status(400).json({success:false,message:'Your promo code is inactive or invalid. Please remove it to book at the regular price.'});
   if(!getSecret()) return res.status(503).json({success:false,message:'The promotion is temporarily unavailable. Please try again or book without the code.'});
   const data={v:1,service,date,time,regularPrice:price.regularPrice,total:price.total,discount:price.discount,promoCode:price.promoCode,contactHash:customerHash(name,email,phone),issuedAt:Date.now()};
   const token=signQuote(data);
