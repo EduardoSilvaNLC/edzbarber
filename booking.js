@@ -295,7 +295,7 @@
       });
       const data = await response.json();
       if (!response.ok || data.success !== true) throw new Error('Web3Forms could not accept the form');
-      if (typeof window.edzTrackSuccessfulBooking === 'function') window.edzTrackSuccessfulBooking();
+      if (typeof window.edzTrackSuccessfulBooking === 'function') window.edzTrackSuccessfulBooking(finalPrice);
       const successDate = britishDate(date.value);
       const successTime = time.value;
       form.hidden = true;

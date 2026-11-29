@@ -118,7 +118,7 @@
   });
   for (const button of manage) button.addEventListener('click', showBanner);
 
-  window.edzTrackSuccessfulBooking = () => {
+  window.edzTrackSuccessfulBooking = (finalPrice) => {
     // Invoked only after Web3Forms confirms success; do not send personal details.
     if (choice !== 'accepted') return;
     if (typeof window.gtag === 'function') {
@@ -127,7 +127,13 @@
       });
     }
     if (typeof window.fbq === 'function' && metaLoaded) {
-      window.fbq('track', 'Lead');
+      // Value of the requested service, not a confirmed sale.
+      const value = Number(finalPrice);
+      if (typeof finalPrice === 'number' && Number.isFinite(value) && value >= 0) {
+        window.fbq('track', 'Lead', { value, currency: 'GBP' });
+      } else {
+        window.fbq('track', 'Lead');
+      }
     }
   };
 })();
