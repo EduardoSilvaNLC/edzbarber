@@ -19,7 +19,7 @@ const EDZ_BOOKING_SCHEDULE = {
   closedDates: [],
   blockedTimes: {},
   minimumLeadMinutes: 60,
-  maxDaysAhead: 90
+  maxDaysAhead: 30
 };
 // Single schedule shared by browser and server.
 if (typeof module !== "undefined" && module.exports) module.exports = EDZ_BOOKING_SCHEDULE;
