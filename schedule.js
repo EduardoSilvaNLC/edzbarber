@@ -17,7 +17,10 @@ const EDZ_BOOKING_SCHEDULE = {
     6: ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00']
   },
   closedDates: [],
-  blockedTimes: {},
+  blockedTimes: {
+    '2026-12-01': ['17:00', '18:00', '19:00'
+    ]
+  },
   minimumLeadMinutes: 60,
   maxDaysAhead: 30
 };
