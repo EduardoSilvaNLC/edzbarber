@@ -1832,3 +1832,13 @@ img {
 .promo-saved{padding:4px 8px;border-radius:5px;background:#e9f3e6;color:#326733;font-weight:600;font-size:11px}
 @media(max-width:760px){.promo-section{margin-top:12px;padding:13px 14px;border-radius:13px}.promo-input-row{max-width:100%}.promo-input-row button{padding:0 17px}.promo-price>span:first-child{width:100%;margin-right:0}.promo-price{gap:8px}}
 
+
+
+/* Floating WhatsApp contact */
+.whatsapp-float{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:95;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#128c4b;color:#fff;box-shadow:0 5px 18px #0003;transition:transform .2s,background .2s}
+.whatsapp-float svg{width:34px;height:34px;display:block}
+.whatsapp-float:hover{background:#08783e;transform:translateY(-2px)}
+.whatsapp-float:focus-visible{outline:3px solid #322017;outline-offset:4px}
+body:has(.cookie-banner:not([hidden])) .whatsapp-float{visibility:hidden}
+@media(max-width:760px){.whatsapp-float{right:max(14px,env(safe-area-inset-right));bottom:calc(82px + env(safe-area-inset-bottom,0px));width:54px;height:54px}.whatsapp-float svg{width:31px;height:31px}}
+@media(prefers-reduced-motion:reduce){.whatsapp-float{transition:none}}
